@@ -43,8 +43,8 @@ def load() -> UserParams | None:
 
 async def login(email: str) -> Path:
     client = RoborockApiClient(email)
-    await client.request_code()
+    await client.request_code_v4()
     print(f"Roborock sent a code to {email}.")
     code = input("Code: ").strip()
-    user_data = await client.code_login(code)
+    user_data = await client.code_login_v4(code)
     return save(email, user_data, await client.base_url)

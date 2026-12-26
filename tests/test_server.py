@@ -176,7 +176,7 @@ async def test_q7_rooms():
 
 async def test_login_saves_a_private_file_that_loads_again(credentials_file, monkeypatch, capsys):
     api = AsyncMock()
-    api.code_login.return_value = DEFAULT_USER_DATA
+    api.code_login_v4.return_value = DEFAULT_USER_DATA
 
     async def base_url():
         return "https://euiot.roborock.com"
@@ -185,7 +185,8 @@ async def test_login_saves_a_private_file_that_loads_again(credentials_file, mon
     monkeypatch.setattr(credentials, "RoborockApiClient", lambda _: api)
     monkeypatch.setattr("builtins.input", lambda _: " 123456 ")
     await credentials.login("me@example.com")
-    api.code_login.assert_awaited_once_with("123456")
+    api.request_code_v4.assert_awaited_once_with()
+    api.code_login_v4.assert_awaited_once_with("123456")
     assert stat.S_IMODE(credentials_file.stat().st_mode) == 0o600
     assert json.loads(credentials_file.read_text())["email"] == "me@example.com"
     loaded = credentials.load()
